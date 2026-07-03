@@ -108,14 +108,30 @@ void loop() {
 // --- LEITURA DO PESO ---
 void lerPeso() {
   if (scale.is_ready()) {
-    // Média de 3 leituras para suavização/filtro de ruído rápido
-    pesoAtual = scale.get_units(3);
+    // Obtém leitura bruta rápida (1 amostra) da célula de carga
+    float pesoBruto = scale.get_units(1);
     
-    // Lógica simples de estabilidade
+    // Calcula a diferença para determinar a taxa de variação
+    float diferenca = abs(pesoBruto - pesoAtual);
+    float alpha;
+
+    // Lógica adaptativa para o fator do filtro (alpha)
+    if (diferenca > 15.0) {
+      alpha = 0.70; // Grande variação (despejo de tinta rápido): resposta imediata
+    } else if (diferenca > 1.0) {
+      alpha = 0.25; // Variação média: resposta moderada
+    } else {
+      alpha = 0.05; // Repouso ou ajuste fino: filtro ultra forte para eliminar oscilações das casas decimais
+    }
+
+    // Fórmula do Filtro Exponencial Adaptativo
+    pesoAtual = (alpha * pesoBruto) + ((1.0 - alpha) * pesoAtual);
+    
+    // Lógica de estabilidade baseada no peso suavizado
     if (abs(pesoAtual - pesoAnterior) > margemEstabilidade) {
       pesoEstavel = false;
       ultimoTempoEstabilidade = millis();
-    } else if (millis() - ultimoTempoEstabilidade > 800) { // 800ms sem variação = estável
+    } else if (millis() - ultimoTempoEstabilidade > 1000) { // 1 segundo sem alteração = estável
       pesoEstavel = true;
     }
     pesoAnterior = pesoAtual;
