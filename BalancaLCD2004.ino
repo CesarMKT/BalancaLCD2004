@@ -5,8 +5,8 @@
 
 // --- CONFIGURAÇÕES DE HARDWARE ---
 // Célula de Carga HX711
-const int HX711_DT = 3;
-const int HX711_SCK = 2;
+const int HX711_DT =3;
+const int HX711_SCK =2;
 
 // Botões Físicos (com Pull-up Interno)
 const int BTN_TARA = 4;
@@ -15,7 +15,7 @@ const int BTN_OK = 6;
 
 // Endereço I2C do Display LCD (comum: 0x27 ou 0x3F)
 // Configurado para LCD 20x4 (20 colunas, 4 linhas)
-LiquidCrystal_I2C lcd(0x27, 20, 4);
+LiquidCrystal_I2C lcd(0x23, 20, 4);
 HX711 scale;
 
 // --- VARIÁVEIS DO SISTEMA ---
@@ -72,6 +72,8 @@ void setup() {
   // Inicialização do LCD
   lcd.init();
   lcd.backlight();
+  lcd.noCursor();
+  lcd.noBlink();
   lcd.clear();
   
   lcd.setCursor(0, 0);
@@ -259,15 +261,7 @@ void atualizarLCD() {
   if (millis() - ultimoUpdateLCD < 250) return; // Atualização a cada 250ms
   ultimoUpdateLCD = millis();
 
-  // Linha 1: Status Geral
-  lcd.setCursor(0, 0);
-  lcd.print(F("MISTURA DE TINTAS   "));
-
-  // Linha 2: Peso Atual formatado
-  lcd.setCursor(0, 1);
-  lcd.print(F("PESO: "));
-  
-  float valorExibir = pesoAtual;
+float valorExibir = pesoAtual;
   String unitStr = "g ";
   if (unidadeAtual == KILOGRAMAS) {
     valorExibir = pesoAtual / 1000.0;
@@ -277,6 +271,17 @@ void atualizarLCD() {
   // Formatação do peso para ficar alinhado
   char bufferPeso[12];
   dtostrf(valorExibir, 8, 2, bufferPeso);
+
+  
+  // Linha 1: Status Geral
+  lcd.setCursor(0, 0);
+  lcd.print(F(" MISTURA DE TINTAS"));
+
+  // Linha 2: Peso Atual formatado
+  lcd.setCursor(0, 1);
+  lcd.print(F(" PESO:"));
+  
+  
   lcd.print(bufferPeso);
   lcd.print(F(" "));
   lcd.print(unitStr);
@@ -285,14 +290,14 @@ void atualizarLCD() {
   // Linha 3: Estabilidade & Informações adicionais
   lcd.setCursor(0, 2);
   if (pesoEstavel) {
-    lcd.print(F("[ESTAVEL]            "));
+    lcd.print(F(" [ESTAVEL]"));
   } else {
-    lcd.print(F("[PESANDO...]         "));
+    lcd.print(F(" [PESANDO...]"));
   }
 
   // Linha 4: Instrução ou Capacidade
   lcd.setCursor(0, 3);
-  lcd.print(F("Capacidade Max: 5kg "));
+  lcd.print(F(" Capacidade Max: 5kg"));
 }
 
 // --- PERSISTÊNCIA NA EEPROM ---
